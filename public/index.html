@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TC Fashion &amp; Accessories Store | Modern Apparel, Bags, Watches &amp; Eyewear</title>
+  <meta name="description" content="Shop TC Fashion & Accessories Store for minimalist wool overcoats, full-grain leather bags, chrono watches, polarized sunglasses, and curated everyday essentials." />
+  <meta name="keywords" content="TC fashion, TC accessories, minimalist apparel, leather crossbody bag, chrono watch, polarized sunglasses, online fashion store" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="TC Fashion & Accessories Store" />
+  <meta property="og:description" content="Contemporary fashion & precision-crafted accessories designed for everyday elegance." />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="/" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    "name": "TC Fashion & Accessories Store",
+    "description": "Contemporary fashion and precision-crafted accessories.",
+    "url": "https://tcstore.com"
+  }
+  </script>
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+  <div id="tc-navbar"></div>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="bg-gray-950 text-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 text-xs font-semibold tracking-wider uppercase">New Season Collection</span>
+          <h1 class="mt-4 text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            Timeless Fashion &amp; Precision Accessories by <span class="text-amber-500">TC</span>
+          </h1>
+          <p class="mt-4 text-lg text-gray-300 max-w-xl">
+            Discover tailored outerwear, vegetable-tanned leather bags, sapphire-crystal watches, and Italian acetate eyewear crafted for modern life.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-4">
+            <a href="/products.html" class="px-6 py-3 rounded-xl bg-amber-500 text-gray-950 font-bold hover:bg-amber-400 transition">Shop Collection</a>
+            <a href="/blogs.html" class="px-6 py-3 rounded-xl border border-gray-700 text-white font-semibold hover:bg-gray-900 transition">Read Tech Blogs</a>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <img src="/images/prod-overcoat.svg" alt="TC Minimalist Wool Overcoat" class="rounded-2xl bg-gray-900 p-2 shadow-xl" />
+          <img src="/images/prod-watch.svg" alt="TC Chrono Matte Watch" class="rounded-2xl bg-gray-900 p-2 shadow-xl mt-6" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="flex items-end justify-between mb-8">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">Featured Pieces</h2>
+          <p class="text-gray-600 mt-1">Curated essentials from our latest drop.</p>
+        </div>
+        <a href="/products.html" class="text-sm font-semibold text-amber-600 hover:text-amber-700">View all &rarr;</a>
+      </div>
+      <div id="featured-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- Technical Blogs Preview -->
+    <section class="bg-white border-y border-gray-200 py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-end justify-between mb-8">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">Engineering &amp; Fashion Tech</h2>
+            <p class="text-gray-600 mt-1">Deep dives into how TC builds a fast, SEO-first e-commerce experience.</p>
+          </div>
+          <a href="/blogs.html" class="text-sm font-semibold text-amber-600 hover:text-amber-700">All articles &rarr;</a>
+        </div>
+        <div id="home-blogs-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="tc-footer"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    (async () => {
+      await TC.init('home');
+
+      const [prodRes, blogRes] = await Promise.all([fetch('/api/products'), fetch('/api/blogs')]);
+      const { products } = await prodRes.json();
+      const { blogs } = await blogRes.json();
+
+      const featured = products.filter((p) => p.featured).slice(0, 4);
+      document.getElementById('featured-grid').innerHTML = featured
+        .map(
+          (p) => `
+          <article class="bg-white rounded-2xl border border-gray-200 overflow-hidden tc-card-hover flex flex-col">
+            <a href="/products.html?id=${p.id}" class="block bg-gray-100 p-4">
+              <img src="${p.image}" alt="${p.name}" class="w-full h-52 object-contain" loading="lazy" />
+            </a>
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">${p.category}</span>
+                <h3 class="mt-1 font-bold text-gray-900"><a href="/products.html?id=${p.id}">${p.name}</a></h3>
+              </div>
+              <div class="mt-4 flex items-center justify-between">
+                <span class="text-lg font-extrabold text-gray-900">$${p.price.toFixed(2)}</span>
+                <button onclick='TC.addToCart(${JSON.stringify({ id: p.id, name: p.name, price: p.price, image: p.image, category: p.category })})' class="px-3 py-1.5 rounded-lg bg-gray-900 text-white text-xs font-semibold hover:bg-gray-800">Add to Cart</button>
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+
+      document.getElementById('home-blogs-grid').innerHTML = blogs
+        .slice(0, 3)
+        .map(
+          (b) => `
+          <article class="bg-gray-50 rounded-2xl border border-gray-200 overflow-hidden tc-card-hover flex flex-col">
+            <a href="/blogs.html?slug=${b.slug}">
+              <img src="${b.image}" alt="${b.title}" class="w-full h-44 object-cover" loading="lazy" />
+            </a>
+            <div class="p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-medium text-gray-500">${b.read_time} &bull; ${b.author}</span>
+                <h3 class="mt-2 font-bold text-gray-900 leading-snug"><a href="/blogs.html?slug=${b.slug}" class="hover:text-amber-600">${b.title}</a></h3>
+                <p class="mt-2 text-sm text-gray-600 line-clamp-2">${b.excerpt}</p>
+              </div>
+              <a href="/blogs.html?slug=${b.slug}" class="mt-4 inline-block text-sm font-semibold text-amber-600 hover:text-amber-700">Read article &rarr;</a>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+    })();
+  </script>
+</body>
+</html>

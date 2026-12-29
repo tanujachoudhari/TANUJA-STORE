@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+  <rect width="800" height="420" fill="#18181B"/>
+  <rect x="90" y="140" width="170" height="140" rx="14" fill="#27272A" stroke="#D97706" stroke-width="3"/>
+  <text x="175" y="205" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="700" fill="#F4F4F5">Client UI</text>
+  <text x="175" y="232" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#A1A1AA">Tailwind + JS</text>
+  <line x1="260" y1="210" x2="315" y2="210" stroke="#D97706" stroke-width="4"/>
+  <rect x="315" y="140" width="170" height="140" rx="14" fill="#27272A" stroke="#10B981" stroke-width="3"/>
+  <text x="400" y="205" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="700" fill="#F4F4F5">Node.js API</text>
+  <text x="400" y="232" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#A1A1AA">Auth &amp; Sessions</text>
+  <line x1="485" y1="210" x2="540" y2="210" stroke="#10B981" stroke-width="4"/>
+  <rect x="540" y="140" width="170" height="140" rx="14" fill="#27272A" stroke="#38BDF8" stroke-width="3"/>
+  <text x="625" y="205" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="700" fill="#F4F4F5">SQLite DB</text>
+  <text x="625" y="232" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#A1A1AA">Atomic Orders</text>
+</svg>

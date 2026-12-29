@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technical Blogs | TC Fashion &amp; Engineering</title>
+  <meta name="description" content="Read technical articles from TC Engineering on sub-50ms SQLite e-commerce, SEO-first semantic HTML5 & Tailwind CSS, and secure Node.js checkout." />
+  <meta name="keywords" content="TC tech blog, SQLite e-commerce, Node.js performance, SEO semantic HTML, Tailwind CSS storefront" />
+  <meta name="robots" content="index, follow" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+  <div id="tc-navbar"></div>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div id="blog-list-view">
+      <div class="mb-10">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-600">TC Engineering &amp; Growth</span>
+        <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-gray-900">Technical Blogs</h1>
+        <p class="mt-2 text-gray-600">Insights on web performance, search engine optimization, and modern retail architecture.</p>
+      </div>
+      <div id="blogs-container" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </div>
+
+    <article id="blog-detail-view" class="hidden bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+      <img id="detail-img" src="" alt="" class="w-full h-72 object-cover" />
+      <div class="p-8">
+        <a href="/blogs.html" class="text-sm font-semibold text-amber-600 hover:underline">&larr; Back to all blogs</a>
+        <div class="mt-4 flex flex-wrap items-center gap-3 text-xs text-gray-500">
+          <span id="detail-author"></span>
+          <span>&bull;</span>
+          <span id="detail-read"></span>
+          <span id="detail-tags" class="px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-medium"></span>
+        </div>
+        <h1 id="detail-title" class="mt-3 text-3xl font-extrabold text-gray-900"></h1>
+        <div id="detail-content" class="mt-6 text-gray-700 leading-relaxed whitespace-pre-line"></div>
+      </div>
+    </article>
+  </main>
+
+  <div id="tc-footer"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    (async () => {
+      await TC.init('blogs');
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get('slug');
+
+      if (slug) {
+        const res = await fetch(`/api/blogs/${encodeURIComponent(slug)}`);
+        if (res.ok) {
+          const { blog } = await res.json();
+          document.title = `${blog.title} | TC Technical Blog`;
+          document.getElementById('blog-list-view').classList.add('hidden');
+          document.getElementById('blog-detail-view').classList.remove('hidden');
+          document.getElementById('detail-img').src = blog.image;
+          document.getElementById('detail-img').alt = blog.title;
+          document.getElementById('detail-author').textContent = blog.author;
+          document.getElementById('detail-read').textContent = blog.read_time;
+          document.getElementById('detail-tags').textContent = blog.tags;
+          document.getElementById('detail-title').textContent = blog.title;
+          document.getElementById('detail-content').textContent = blog.content;
+          return;
+        }
+      }
+
+      const res = await fetch('/api/blogs');
+      const { blogs } = await res.json();
+      document.getElementById('blogs-container').innerHTML = blogs
+        .map(
+          (b) => `
+          <article class="bg-white rounded-2xl border border-gray-200 overflow-hidden tc-card-hover flex flex-col">
+            <a href="/blogs.html?slug=${b.slug}">
+              <img src="${b.image}" alt="${b.title}" class="w-full h-44 object-cover" />
+            </a>
+            <div class="p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-medium text-amber-600">${b.read_time}</span>
+                <h2 class="mt-1 font-bold text-gray-900 leading-snug"><a href="/blogs.html?slug=${b.slug}" class="hover:text-amber-600">${b.title}</a></h2>
+                <p class="mt-2 text-sm text-gray-600">${b.excerpt}</p>
+              </div>
+              <a href="/blogs.html?slug=${b.slug}" class="mt-4 inline-block text-sm font-semibold text-gray-900 hover:text-amber-600">Read more &rarr;</a>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | TC Fashion &amp; Accessories Store</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+  <div id="tc-navbar"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Admin Login Gate -->
+    <section id="admin-login-gate" class="max-w-md mx-auto bg-white rounded-2xl border border-gray-200 p-8 shadow-sm hidden">
+      <h1 class="text-2xl font-extrabold text-gray-900">Admin Login</h1>
+      <p class="mt-1 text-sm text-gray-600">Sign in with your TC administrator credentials.</p>
+      <form id="admin-login-form" class="mt-6 space-y-4">
+        <input id="adm-email" type="email" required placeholder="admin@tcstore.com" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+        <input id="adm-password" type="password" required placeholder="Password" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+        <button type="submit" class="w-full py-3 rounded-xl bg-gray-900 text-white font-semibold hover:bg-gray-800">Sign In to Admin</button>
+        <p class="text-xs text-gray-500 text-center">Demo Admin: <code class="bg-gray-100 px-1 rounded">admin@tcstore.com</code> / <code class="bg-gray-100 px-1 rounded">admin123</code></p>
+      </form>
+    </section>
+
+    <!-- Admin Dashboard -->
+    <section id="admin-dashboard" class="hidden space-y-10">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-extrabold text-gray-900">TC Admin Panel</h1>
+          <p class="text-sm text-gray-600">Manage products, customer orders, and customer accounts.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="showSection('products')" class="px-4 py-2 rounded-xl bg-gray-900 text-white text-sm font-semibold">Products</button>
+          <button onclick="showSection('orders')" class="px-4 py-2 rounded-xl bg-white border border-gray-300 text-sm font-semibold">Orders</button>
+          <button onclick="showSection('customers')" class="px-4 py-2 rounded-xl bg-white border border-gray-300 text-sm font-semibold">Customers</button>
+        </div>
+      </div>
+
+      <!-- Products Management -->
+      <div id="sec-products" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <form id="product-form" class="bg-white rounded-2xl border border-gray-200 p-6 space-y-4 h-fit">
+          <h2 id="form-heading" class="text-lg font-bold text-gray-900">Add New Product</h2>
+          <input type="hidden" id="p-id" />
+          <input id="p-name" type="text" required placeholder="Product Name" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" />
+          <select id="p-category" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm">
+            <option>Apparel</option>
+            <option>Bags</option>
+            <option>Watches</option>
+            <option>Eyewear</option>
+            <option>Footwear</option>
+            <option>Accessories</option>
+          </select>
+          <div class="grid grid-cols-2 gap-3">
+            <input id="p-price" type="number" step="0.01" required placeholder="Price ($)" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" />
+            <input id="p-stock" type="number" required placeholder="Stock" value="20" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" />
+          </div>
+          <input id="p-image" type="text" placeholder="Image URL (e.g. /images/prod-overcoat.svg)" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" />
+          <textarea id="p-desc" rows="3" required placeholder="Product description..." class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm"></textarea>
+          <div class="flex gap-2">
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-gray-950 font-bold text-sm hover:bg-amber-400">Save Product</button>
+            <button type="button" onclick="resetProductForm()" class="px-4 py-2.5 rounded-xl border border-gray-300 text-sm">Clear</button>
+          </div>
+        </form>
+
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-200 p-6 overflow-x-auto">
+          <h2 class="text-lg font-bold text-gray-900 mb-4">Product Catalog</h2>
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-gray-500 border-b">
+              <tr>
+                <th class="py-2">Product</th>
+                <th class="py-2">Category</th>
+                <th class="py-2">Price</th>
+                <th class="py-2">Stock</th>
+                <th class="py-2 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-products-body" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Orders Management -->
+      <div id="sec-orders" class="hidden bg-white rounded-2xl border border-gray-200 p-6 overflow-x-auto">
+        <h2 class="text-lg font-bold text-gray-900 mb-4">Customer Orders</h2>
+        <div id="admin-orders-list" class="space-y-4"></div>
+      </div>
+
+      <!-- Customers View -->
+      <div id="sec-customers" class="hidden bg-white rounded-2xl border border-gray-200 p-6 overflow-x-auto">
+        <h2 class="text-lg font-bold text-gray-900 mb-4">Registered Customers</h2>
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs uppercase text-gray-500 border-b">
+            <tr>
+              <th class="py-2">Name</th>
+              <th class="py-2">Email</th>
+              <th class="py-2">Phone</th>
+              <th class="py-2">Address</th>
+              <th class="py-2">Orders</th>
+              <th class="py-2">Total Spent</th>
+            </tr>
+          </thead>
+          <tbody id="admin-customers-body" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="tc-footer"></div>
+  <script src="/js/app.js"></script>
+  <script>
+    function showSection(name) {
+      ['products', 'orders', 'customers'].forEach((s) => {
+        document.getElementById(`sec-${s}`).classList.toggle('hidden', s !== name);
+      });
+    }
+
+    function resetProductForm() {
+      document.getElementById('form-heading').textContent = 'Add New Product';
+      document.getElementById('p-id').value = '';
+      document.getElementById('product-form').reset();
+    }
+
+    function editProduct(p) {
+      document.getElementById('form-heading').textContent = `Edit Product #${p.id}`;
+      document.getElementById('p-id').value = p.id;
+      document.getElementById('p-name').value = p.name;
+      document.getElementById('p-category').value = p.category;
+      document.getElementById('p-price').value = p.price;
+      document.getElementById('p-stock').value = p.stock;
+      document.getElementById('p-image').value = p.image;
+      document.getElementById('p-desc').value = p.description;
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('Delete this product?')) return;
+      const res = await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        TC.toast('Product deleted');
+        loadAdminProducts();
+      }
+    }
+
+    async function loadAdminProducts() {
+      const res = await fetch('/api/products');
+      const { products } = await res.json();
+      document.getElementById('admin-products-body').innerHTML = products
+        .map(
+          (p) => `
+          <tr>
+            <td class="py-3 font-medium text-gray-900">${p.name}</td>
+            <td class="py-3 text-gray-600">${p.category}</td>
+            <td class="py-3 font-semibold">$${p.price.toFixed(2)}</td>
+            <td class="py-3">${p.stock}</td>
+            <td class="py-3 text-right space-x-2">
+              <button onclick='editProduct(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="text-amber-600 font-semibold hover:underline">Edit</button>
+              <button onclick="deleteProduct(${p.id})" class="text-red-600 font-semibold hover:underline">Delete</button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    async function updateOrderStatus(id, status) {
+      const res = await fetch(`/api/admin/orders/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      if (res.ok) TC.toast(`Order #${id} updated to ${status}`);
+    }
+
+    async function loadAdminOrders() {
+      const res = await fetch('/api/admin/orders');
+      const { orders } = await res.json();
+      const el = document.getElementById('admin-orders-list');
+      if (!orders.length) {
+        el.innerHTML = '<p class="text-sm text-gray-500">No orders yet.</p>';
+        return;
+      }
+      el.innerHTML = orders
+        .map(
+          (o) => `
+          <div class="border border-gray-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p class="font-bold text-gray-900">Order #${o.id} &mdash; $${o.total.toFixed(2)}</p>
+              <p class="text-xs text-gray-600">${o.customer_name} (${o.customer_email}) &bull; ${o.shipping_address}</p>
+              <p class="text-xs text-gray-500 mt-1">${o.items.map((i) => `${i.product_name} x${i.quantity}`).join(', ')}</p>
+            </div>
+            <select onchange="updateOrderStatus(${o.id}, this.value)" class="px-3 py-2 rounded-xl border border-gray-300 text-sm">
+              ${['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled']
+                .map((s) => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`)
+                .join('')}
+            </select>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    async function loadAdminCustomers() {
+      const res = await fetch('/api/admin/customers');
+      const { customers } = await res.json();
+      document.getElementById('admin-customers-body').innerHTML = customers
+        .map(
+          (c) => `
+          <tr>
+            <td class="py-3 font-medium text-gray-900">${c.name}</td>
+            <td class="py-3 text-gray-600">${c.email}</td>
+            <td class="py-3 text-gray-600">${c.phone || '-'}</td>
+            <td class="py-3 text-gray-600">${c.address || '-'}</td>
+            <td class="py-3">${c.total_orders}</td>
+            <td class="py-3 font-semibold">$${Number(c.total_spent).toFixed(2)}</td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    document.getElementById('product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('p-id').value;
+      const payload = {
+        name: document.getElementById('p-name').value,
+        category: document.getElementById('p-category').value,
+        price: document.getElementById('p-price').value,
+        stock: document.getElementById('p-stock').value,
+        image: document.getElementById('p-image').value,
+        description: document.getElementById('p-desc').value
+      };
+      const url = id ? `/api/admin/products/${id}` : '/api/admin/products';
+      const method = id ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) return TC.toast('Failed to save product', 'error');
+      TC.toast(id ? 'Product updated!' : 'Product added!');
+      resetProductForm();
+      loadAdminProducts();
+    });
+
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('adm-email').value,
+          password: document.getElementById('adm-password').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || data.user.role !== 'admin') {
+        return TC.toast('Invalid admin credentials', 'error');
+      }
+      window.location.reload();
+    });
+
+    (async () => {
+      await TC.init('admin');
+      if (!TC.user || TC.user.role !== 'admin') {
+        document.getElementById('admin-login-gate').classList.remove('hidden');
+      } else {
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        await Promise.all([loadAdminProducts(), loadAdminOrders(), loadAdminCustomers()]);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+/* TC Fashion & Accessories Store - Custom Styles */
+html {
+  scroll-behavior: smooth;
+}
+
+.tc-card-hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tc-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px -8px rgba(17, 24, 39, 0.12);
+}
+
+.tc-toast {
+  animation: slideIn 0.25s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

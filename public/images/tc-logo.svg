@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 56" width="180" height="56" role="img" aria-label="TC Fashion &amp; Accessories Logo">
+  <rect x="2" y="4" width="48" height="48" rx="12" fill="#111827"/>
+  <path d="M13 18h18v4.5h-6.5V38h-5V22.5H13V18z" fill="#F9FAFB"/>
+  <path d="M39.5 23.2c-1.1-1-2.5-1.5-4.1-1.5-3.4 0-5.8 2.5-5.8 6.3 0 3.8 2.4 6.3 5.8 6.3 1.7 0 3.1-.5 4.2-1.6l2.9 3.2c-1.8 1.8-4.2 2.7-7.2 2.7-6.1 0-10.6-4.4-10.6-10.6 0-6.2 4.5-10.6 10.6-10.6 2.9 0 5.3.9 7.1 2.6l-2.9 3.2z" fill="#D97706"/>
+  <text x="62" y="29" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" letter-spacing="2" fill="#111827">TC</text>
+  <text x="62" y="44" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.8" fill="#6B7280">FASHION &amp; STUDIO</text>
+</svg>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopping Cart &amp; Orders | TC Store</title>
+  <meta name="description" content="Review your TC shopping cart, update quantities, and place your fashion order securely." />
+  <meta name="robots" content="noindex, follow" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+  <div id="tc-navbar"></div>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="text-3xl font-extrabold text-gray-900 mb-8">Shopping Cart</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div id="cart-items" class="lg:col-span-2 space-y-4"></div>
+
+      <div class="bg-white rounded-2xl border border-gray-200 p-6 h-fit">
+        <h2 class="text-lg font-bold text-gray-900">Order Summary</h2>
+        <div class="mt-4 flex justify-between text-sm text-gray-600">
+          <span>Subtotal</span>
+          <span id="cart-subtotal" class="font-semibold text-gray-900">$0.00</span>
+        </div>
+        <div class="mt-2 flex justify-between text-sm text-gray-600">
+          <span>Shipping</span>
+          <span class="font-semibold text-emerald-600">Free</span>
+        </div>
+        <div class="mt-4 pt-4 border-t border-gray-200 flex justify-between text-base font-extrabold">
+          <span>Total</span>
+          <span id="cart-total">$0.00</span>
+        </div>
+
+        <div class="mt-6">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 mb-2">Shipping Address</label>
+          <textarea id="shipping-address" rows="2" placeholder="Enter your delivery address..." class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+        </div>
+
+        <button onclick="placeOrder()" class="mt-4 w-full py-3 rounded-xl bg-amber-500 text-gray-950 font-bold hover:bg-amber-400 transition">Place Order</button>
+      </div>
+    </div>
+
+    <!-- Past Orders -->
+    <section class="mt-16">
+      <h2 class="text-2xl font-bold text-gray-900 mb-4">Your Order History</h2>
+      <div id="my-orders" class="space-y-4 text-sm text-gray-600"></div>
+    </section>
+  </main>
+
+  <div id="tc-footer"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    function renderCart() {
+      const cart = TC.getCart();
+      const container = document.getElementById('cart-items');
+      let total = 0;
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-gray-200 p-8 text-center">
+            <p class="text-gray-500">Your cart is empty.</p>
+            <a href="/products.html" class="mt-4 inline-block px-5 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-semibold">Browse Products</a>
+          </div>
+        `;
+      } else {
+        container.innerHTML = cart
+          .map((item, idx) => {
+            total += item.price * item.quantity;
+            return `
+              <div class="bg-white rounded-2xl border border-gray-200 p-4 flex items-center gap-4">
+                <img src="${item.image}" alt="${item.name}" class="w-20 h-20 object-contain bg-gray-100 rounded-xl p-2" />
+                <div class="flex-1">
+                  <h3 class="font-bold text-gray-900">${item.name}</h3>
+                  <p class="text-xs text-gray-500">${item.category} &bull; $${item.price.toFixed(2)}</p>
+                  <div class="mt-2 flex items-center gap-2">
+                    <button onclick="updateQty(${idx}, -1)" class="w-7 h-7 rounded-lg border border-gray-300 font-bold">-</button>
+                    <span class="px-2 text-sm font-semibold">${item.quantity}</span>
+                    <button onclick="updateQty(${idx}, 1)" class="w-7 h-7 rounded-lg border border-gray-300 font-bold">+</button>
+                    <button onclick="removeItem(${idx})" class="ml-4 text-xs text-red-600 font-semibold hover:underline">Remove</button>
+                  </div>
+                </div>
+                <div class="font-extrabold text-gray-900">$${(item.price * item.quantity).toFixed(2)}</div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      document.getElementById('cart-subtotal').textContent = `$${total.toFixed(2)}`;
+      document.getElementById('cart-total').textContent = `$${total.toFixed(2)}`;
+    }
+
+    function updateQty(idx, delta) {
+      const cart = TC.getCart();
+      cart[idx].quantity += delta;
+      if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+      TC.saveCart(cart);
+      renderCart();
+    }
+
+    function removeItem(idx) {
+      const cart = TC.getCart();
+      cart.splice(idx, 1);
+      TC.saveCart(cart);
+      renderCart();
+    }
+
+    async function placeOrder() {
+      if (!TC.user) {
+        TC.toast('Please login first to place an order', 'error');
+        setTimeout(() => (window.location.href = '/login.html'), 1000);
+        return;
+      }
+      const cart = TC.getCart();
+      if (cart.length === 0) return TC.toast('Your cart is empty', 'error');
+
+      const shippingAddress = document.getElementById('shipping-address').value;
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: cart, shippingAddress })
+      });
+      const data = await res.json();
+      if (!res.ok) return TC.toast(data.error || 'Order failed', 'error');
+
+      TC.saveCart([]);
+      renderCart();
+      loadMyOrders();
+      TC.toast(`Order #${data.orderId} placed successfully!`);
+    }
+
+    async function loadMyOrders() {
+      const el = document.getElementById('my-orders');
+      if (!TC.user) {
+        el.innerHTML = '<p>Please <a href="/login.html" class="text-amber-600 font-semibold underline">log in</a> to view your orders.</p>';
+        return;
+      }
+      const res = await fetch('/api/orders/my');
+      const { orders } = await res.json();
+      if (!orders || orders.length === 0) {
+        el.innerHTML = '<p>No orders placed yet.</p>';
+        return;
+      }
+      el.innerHTML = orders
+        .map(
+          (o) => `
+          <div class="bg-white rounded-2xl border border-gray-200 p-4">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <span class="font-bold text-gray-900">Order #${o.id}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">${o.status}</span>
+              <span class="font-extrabold text-gray-900">$${o.total.toFixed(2)}</span>
+            </div>
+            <p class="mt-1 text-xs text-gray-500">Ship to: ${o.shipping_address}</p>
+            <ul class="mt-2 text-xs text-gray-700 list-disc list-inside">
+              ${o.items.map((i) => `<li>${i.product_name} &times; ${i.quantity} ($${i.price.toFixed(2)})</li>`).join('')}
+            </ul>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    (async () => {
+      await TC.init('cart');
+      if (TC.user && TC.user.address) {
+        document.getElementById('shipping-address').value = TC.user.address;
+      }
+      renderCart();
+      loadMyOrders();
+    })();
+  </script>
+</body>
+</html>

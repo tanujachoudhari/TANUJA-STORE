@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login &amp; Register | TC Fashion &amp; Accessories Store</title>
+  <meta name="description" content="Sign in or create a TC customer account to track orders, save shipping details, and shop fashion." />
+  <meta name="robots" content="noindex, follow" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+  <div id="tc-navbar"></div>
+
+  <main class="max-w-md mx-auto px-4 py-16">
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
+      <div class="flex border-b border-gray-200 mb-6">
+        <button id="tab-login" onclick="switchTab('login')" class="flex-1 pb-3 text-sm font-bold border-b-2 border-gray-900 text-gray-900">Login</button>
+        <button id="tab-register" onclick="switchTab('register')" class="flex-1 pb-3 text-sm font-semibold text-gray-500">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Email</label>
+          <input id="login-email" type="email" required placeholder="user@tcstore.com" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Password</label>
+          <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gray-900 text-white font-semibold hover:bg-gray-800">Sign In</button>
+        <p class="text-xs text-gray-500 text-center">Demo User: <code class="bg-gray-100 px-1 rounded">user@tcstore.com</code> / <code class="bg-gray-100 px-1 rounded">user123</code></p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="hidden space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Full Name</label>
+          <input id="reg-name" type="text" required placeholder="Alex Morgan" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Email</label>
+          <input id="reg-email" type="email" required placeholder="alex@example.com" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Phone</label>
+          <input id="reg-phone" type="text" placeholder="+1-555-0199" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Shipping Address</label>
+          <input id="reg-address" type="text" placeholder="42 Mercer St, New York, NY" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-gray-600 mb-1">Password</label>
+          <input id="reg-password" type="password" required minlength="6" placeholder="Min 6 characters" class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 text-gray-950 font-bold hover:bg-amber-400">Create Account</button>
+      </form>
+    </div>
+  </main>
+
+  <div id="tc-footer"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    function switchTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('register-form').classList.toggle('hidden', isLogin);
+      document.getElementById('tab-login').className = isLogin
+        ? 'flex-1 pb-3 text-sm font-bold border-b-2 border-gray-900 text-gray-900'
+        : 'flex-1 pb-3 text-sm font-semibold text-gray-500';
+      document.getElementById('tab-register').className = !isLogin
+        ? 'flex-1 pb-3 text-sm font-bold border-b-2 border-gray-900 text-gray-900'
+        : 'flex-1 pb-3 text-sm font-semibold text-gray-500';
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('login-email').value,
+          password: document.getElementById('login-password').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return TC.toast(data.error || 'Login failed', 'error');
+      TC.toast('Welcome back!');
+      window.location.href = data.user.role === 'admin' ? '/admin.html' : '/products.html';
+    });
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('reg-name').value,
+          email: document.getElementById('reg-email').value,
+          phone: document.getElementById('reg-phone').value,
+          address: document.getElementById('reg-address').value,
+          password: document.getElementById('reg-password').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return TC.toast(data.error || 'Registration failed', 'error');
+      TC.toast('Account created!');
+      window.location.href = '/products.html';
+    });
+
+    TC.init('login');
+  </script>
+</body>
+</html>
